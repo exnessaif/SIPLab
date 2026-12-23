@@ -1,5 +1,13 @@
 package service;
-import dao.*; import java.sql.*; import java.time.LocalDate; import model.*; import util.Koneksi;
+import java.sql.Connection;
+ import java.sql.SQLException;
+ import java.time.LocalDate;
+
+ import dao.Db;
+ import dao.PeminjamanDao;
+import model.DetailPeminjaman;
+import model.Peminjaman;
+import util.Koneksi;
 public class PeminjamanService {
   private final PeminjamanDao dao=new PeminjamanDao();
   private interface Aksi{int jalan(Connection c) throws SQLException;}
@@ -9,6 +17,7 @@ public class PeminjamanService {
       catch(SQLException|RuntimeException e){c.rollback(); throw e;} } }
   public int pinjam(Peminjaman p) throws SQLException {
     if(p.getDetail().isEmpty()) throw new IllegalArgumentException("Daftar alat masih kosong");
+    for(DetailPeminjaman d:p.getDetail()) if(d.getJumlah()<=0) throw new IllegalArgumentException("Jumlah harus lebih dari 0");
     return transaksi(c->{
       Db.daftar(c,r->0,"SELECT id FROM anggota WHERE id=? FOR UPDATE",p.getAnggota().getId());
       if(dao.unitAktif(c,p.getAnggota().getId())+p.getTotalUnit()>p.getAnggota().getBatasPinjam()) throw new IllegalArgumentException("Melebihi batas pinjam: "+p.getAnggota().getBatasPinjam()+" alat");
