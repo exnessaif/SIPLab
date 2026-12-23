@@ -11,7 +11,9 @@ class CrudPanel<T> extends JPanel {
     JComboBox<String> filter=new JComboBox<>(); filter.addItem("Semua"); for(String j:jenis)filter.addItem(j);
     Ui.Aksi muat=()->{ m.setRowCount(0); String j=(String)filter.getSelectedItem();
       for(T o:j.equals("Semua")?dao.cari(cari.getText()):dao.cari(cari.getText(),j)) m.addRow(baris.apply(o)); };
-    Function<Void,T> ambil=v->{ String[] x=new String[kolom.length]; for(int i=0;i<x.length;i++)x[i]=f[i].getText().trim(); x[1]=(String)cb.getSelectedItem(); return buat.apply(x); };
+    Function<Void,T> ambil=v->{ String[] x=new String[kolom.length]; for(int i=0;i<x.length;i++)x[i]=f[i].getText().trim(); x[1]=(String)cb.getSelectedItem();
+      for(String s:x) if(s.isEmpty()) throw new IllegalArgumentException("Semua kolom wajib diisi");
+      return buat.apply(x); };
     t.getSelectionModel().addListSelectionListener(e->{int r=t.getSelectedRow(); if(r<0)return; for(int i=0;i<kolom.length;i++)f[i].setText(String.valueOf(m.getValueAt(r,i))); cb.setSelectedItem(m.getValueAt(r,1));});
     JPanel atas=new JPanel(new BorderLayout()); atas.add(form);
     atas.add(Ui.baris(
